@@ -2,7 +2,7 @@ import 'album.dart';
 
 /// Відбирає альбоми, випущені з [year] включно.
 Iterable<Album> releasedSince(Iterable<Album> albums, int year) =>
-    albums.where((album) => album.year >= year);
+    albums.where(releasedFrom(year));
 
 /// Формує підписи для переліку альбомів.
 Iterable<String> albumTitles(Iterable<Album> albums) =>
@@ -43,4 +43,15 @@ List<Album> sortAlbums(
     final result = ascending ? compare(a, b) : compare(b, a);
     return result == 0 ? a.title.compareTo(b.title) : result;
   });
+}
+
+/// Створює предикат, який запам’ятовує нижню межу року випуску.
+bool Function(Album) releasedFrom(int year) =>
+    (album) => album.year >= year;
+
+/// Обчислює кількість календарних днів від випуску до [today].
+int ageInDays(DateTime releaseDate, DateTime today) {
+  DateTime midnight(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+  final Duration elapsed = midnight(today).difference(midnight(releaseDate));
+  return elapsed.inDays;
 }
