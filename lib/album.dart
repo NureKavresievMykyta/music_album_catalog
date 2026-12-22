@@ -1,10 +1,95 @@
-/// Музичний альбом із датою випуску та загальною тривалістю всіх треків.
-typedef Album = ({
-  String artist,
-  String title,
-  int year,
-  String label,
-  int trackCount,
-  Duration duration,
-  DateTime releaseDate,
-});
+import 'data.dart';
+
+/// Незмінний запис музичного альбому.
+final class const Album({
+  /// Виконавець.
+  required final String artist,
+
+  /// Назва альбому.
+  required final String title,
+
+  /// Рік випуску.
+  required final int year,
+
+  /// Лейбл.
+  required final String label,
+
+  /// Кількість треків.
+  required final int trackCount,
+
+  /// Загальна тривалість.
+  required final Duration duration,
+
+  /// Дата випуску.
+  required final DateTime releaseDate,
+}) {
+  /// Створює альбом із заданих полів.
+  this;
+
+  /// Створює альбом із рядка або повідомляє про помилку формату.
+  factory Album.fromCsv(String line) {
+    final fields = line.split(fieldSeparator).map((s) => s.trim()).toList();
+    if (fields.length != _fieldCount) {
+      throw FormatException(
+        'Очікується $_fieldCount полів, отримано ${fields.length}.',
+      );
+    }
+    final [artist, title, yearText, label, countText, time, date] = fields;
+    final year = int.tryParse(yearText, radix: 10);
+    if (year == null) throw const FormatException('Рік має бути цілим числом.');
+    final count = int.tryParse(countText, radix: 10);
+    if (count == null) {
+      throw const FormatException('Кількість треків має бути цілим числом.');
+    }
+    final match = _durationPattern.firstMatch(time);
+    final minutes = int.tryParse(match?.namedGroup('minutes') ?? '');
+    final seconds = int.tryParse(match?.namedGroup('seconds') ?? '');
+    if (minutes == null || seconds == null) {
+      throw FormatException('Некоректна тривалість «$time». Очікується ММ:СС.');
+    }
+    final dateValue = DateTime.tryParse(date);
+    if (dateValue == null ||
+        dateValue.toIso8601String().split('T').first != date) {
+      throw FormatException('Некоректна дата «$date». Очікується РРРР-ММ-ДД.');
+    }
+    return Album(
+      artist: artist,
+      title: title,
+      year: year,
+      label: label,
+      trackCount: count,
+      duration: Duration(minutes: minutes, seconds: seconds),
+      releaseDate: dateValue,
+    );
+  }
+
+  /// Повторно використовує альбом для ідентичного вхідного рядка.
+  factory Album.cached(String line) =>
+      _cache.putIfAbsent(line, () => Album.fromCsv(line));
+
+  static final _cache = <String, Album>{};
+  static const _fieldCount = 7;
+  static final _durationPattern = RegExp(
+    r'^(?<minutes>\d{2,9}):(?<seconds>[0-5]\d)$',
+  );
+
+  /// Ідентифікатор видання в каталозі.
+  String get id => [
+    artist,
+    title,
+    releaseDate.toIso8601String(),
+  ].map(Uri.encodeComponent).join('/');
+
+  /// Назва з виконавцем.
+  String get fullTitle => '$artist — $title';
+
+  /// Кількість повних хвилин звучання.
+  int get durationInMinutes => duration.inMinutes;
+
+  /// Середня тривалість треку за наявності треків.
+  Duration? get averageTrackDuration =>
+      trackCount > 0 ? duration ~/ trackCount : null;
+
+  @override
+  String toString() => '$fullTitle ($year)';
+}

@@ -6,7 +6,7 @@ Iterable<Album> releasedSince(Iterable<Album> albums, int year) =>
 
 /// Формує підписи для переліку альбомів.
 Iterable<String> albumTitles(Iterable<Album> albums) =>
-    albums.map((album) => '${album.artist} — ${album.title}');
+    albums.map((album) => album.fullTitle);
 
 /// Обчислює загальну кількість треків.
 int totalTracks(Iterable<Album> albums) => albums
