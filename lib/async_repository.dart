@@ -32,4 +32,17 @@ class AsyncRepository<T extends Identifiable> {
     await Future<void>.delayed(delay);
     return _storage.remove(id);
   }
+
+  /// Видає знімок сховища на момент підписки в порядку додавання.
+  Stream<T> watchAll({
+    Duration interval = const Duration(milliseconds: 100),
+    void Function()? onStart,
+  }) async* {
+    onStart?.call();
+    final snapshot = _storage.items.toList();
+    for (final item in snapshot) {
+      await Future<void>.delayed(interval);
+      yield item;
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:music_album_catalog/music_album_catalog.dart';
 
 import 'futures.dart';
+import 'streams.dart';
 
 /// Перевіряє вхідні рядки та виводить звіт за поточну дату.
 Future<void> main() async {
@@ -48,4 +49,5 @@ Future<void> main() async {
     }
   }
   await demonstrateFutures(albums);
+  await demonstrateStreams(albums);
 }
