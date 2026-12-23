@@ -48,10 +48,3 @@ List<Album> sortAlbums(
 /// Створює предикат, який запам’ятовує нижню межу року випуску.
 bool Function(Album) releasedFrom(int year) =>
     (album) => album.year >= year;
-
-/// Обчислює кількість календарних днів від випуску до [today].
-int ageInDays(DateTime releaseDate, DateTime today) {
-  DateTime midnight(DateTime d) => DateTime.utc(d.year, d.month, d.day);
-  final Duration elapsed = midnight(today).difference(midnight(releaseDate));
-  return elapsed.inDays;
-}

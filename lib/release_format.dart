@@ -1,13 +1,24 @@
-/// Формат, у якому можна випустити музичний альбом.
-sealed class ReleaseFormat {
-  const ReleaseFormat();
-
+/// Вимога до носія, опис якого можна надрукувати на етикетці.
+abstract interface class DescribableMedia {
   /// Повертає опис носія або типу файлу.
   String getDescription();
 }
 
+/// Формат, у якому можна випустити музичний альбом.
+sealed class ReleaseFormat implements DescribableMedia {
+  const ReleaseFormat();
+}
+
+/// Спільна поведінка носіїв, які потрібно перевертати.
+mixin TwoSidedMedia on DescribableMedia {
+  /// Повертає підписи обох сторін конкретного носія.
+  List<String> sideLabels() => [
+    for (final side in const ['A', 'B']) '${getDescription()} - сторона $side',
+  ];
+}
+
 /// Видання на вініловій платівці.
-final class VinylFormat extends ReleaseFormat {
+final class VinylFormat extends ReleaseFormat with TwoSidedMedia {
   /// Задає швидкість обертання платівки.
   const VinylFormat(this.rpm);
 
@@ -43,7 +54,7 @@ final class DigitalFormat extends ReleaseFormat {
 }
 
 /// Видання на аудіокасеті.
-final class CassetteFormat extends ReleaseFormat {
+final class CassetteFormat extends ReleaseFormat with TwoSidedMedia {
   /// Задає загальну місткість касети у хвилинах.
   const CassetteFormat(this.minutes);
 

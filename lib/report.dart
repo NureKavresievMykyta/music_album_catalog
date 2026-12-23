@@ -1,5 +1,6 @@
 import 'album.dart';
 import 'analytics.dart';
+import 'extensions.dart';
 
 /// Назва каталогу для виведення в консолі.
 const catalogTitle = 'Каталог музичних альбомів';
@@ -59,8 +60,8 @@ String buildReport(
       album.title,
       maskLabels ? maskLabel(album.label) : album.label,
       album.trackCount,
-      _formatTime(album.duration),
-      ageInDays(album.releaseDate, today),
+      album.duration.formatTime(),
+      album.releaseDate.ageInDays(today),
     ]);
   }
 
@@ -75,7 +76,7 @@ String buildReport(
     out.writeln('\nНайдовші альбоми (до $topCount)');
     final longest = sortAlbums(albums, compareByDuration, ascending: false);
     for (final album in longest.take(topCount)) {
-      row([album.artist, album.title, _formatTime(album.duration)]);
+      row([album.artist, album.title, album.duration.formatTime()]);
     }
   }
 
@@ -86,16 +87,11 @@ String buildReport(
       name,
       group.length,
       totalTracks(group),
-      _formatTime(totalDuration(group)),
+      totalDuration(group).formatTime(),
     ]);
   }
 
   groupByArtist(albums).forEach(summary);
   summary('Разом', albums);
   return out.toString().trimRight();
-}
-
-String _formatTime(Duration value) {
-  final seconds = value.inSeconds.remainder(Duration.secondsPerMinute);
-  return '${value.inMinutes}:${seconds.toString().padLeft(2, '0')}';
 }

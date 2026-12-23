@@ -1,4 +1,5 @@
 import 'data.dart';
+import 'repository.dart';
 
 /// Незмінний запис музичного альбому.
 final class const Album({
@@ -22,7 +23,7 @@ final class const Album({
 
   /// Дата випуску.
   required final DateTime releaseDate,
-}) {
+}) implements Identifiable {
   /// Створює альбом із заданих полів.
   this;
 
@@ -74,6 +75,7 @@ final class const Album({
   );
 
   /// Ідентифікатор видання в каталозі.
+  @override
   String get id => [
     artist,
     title,
