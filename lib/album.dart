@@ -91,5 +91,27 @@ final class const Album({
       trackCount > 0 ? duration ~/ trackCount : null;
 
   @override
+  bool operator ==(Object other) =>
+      other is Album &&
+      artist == other.artist &&
+      title == other.title &&
+      year == other.year &&
+      label == other.label &&
+      trackCount == other.trackCount &&
+      duration == other.duration &&
+      releaseDate == other.releaseDate;
+
+  @override
+  int get hashCode => Object.hash(
+    artist,
+    title,
+    year,
+    label,
+    trackCount,
+    duration,
+    releaseDate,
+  );
+
+  @override
   String toString() => '$fullTitle ($year)';
 }
