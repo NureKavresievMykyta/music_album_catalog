@@ -1,4 +1,5 @@
 import 'album.dart';
+import 'album_length.dart';
 import 'analytics.dart';
 import 'extensions.dart';
 
@@ -81,17 +82,50 @@ String buildReport(
   }
 
   out.writeln('\nСтатистика за виконавцями');
-  row(['Виконавець', 'Альбомів', 'Треків', 'Тривалість (хв:с)']);
+  row([
+    'Виконавець',
+    'Альбомів',
+    'Треків',
+    'Тривалість (хв:с)',
+    'Середня (хв:с)',
+  ]);
   void summary(String name, List<Album> group) {
+    final (:count, :tracks, :total, :average) = albumStats(group);
     row([
       name,
-      group.length,
-      totalTracks(group),
-      totalDuration(group).formatTime(),
+      count,
+      tracks,
+      total.formatTime(),
+      average?.formatTime() ?? '-',
     ]);
   }
 
   groupByArtist(albums).forEach(summary);
   summary('Разом', albums);
+
+  out.writeln('\nРозподіл альбомів за тривалістю');
+  for (final category in AlbumLength.values) {
+    final count = albums.where((a) => category.contains(a.duration)).length;
+    final range = switch (category.maxMinutes) {
+      null => 'від ${category.minMinutes} хв',
+      final max => 'від ${category.minMinutes} до $max хв виключно',
+    };
+    out.writeln('${category.label} ($range): $count');
+  }
+
+  const minTracks = 12;
+  const threshold = Duration(minutes: 50);
+  out.writeln(
+    '\nВідбір альбомів: щонайменше $minTracks треків, понад ${threshold.inMinutes} хв',
+  );
+  final matches = selectAlbums(
+    albums,
+    minTracks: minTracks,
+    longerThan: threshold,
+  ).toList();
+  out.writeln('Знайдено: ${matches.length}');
+  for (final album in matches) {
+    row([album.fullTitle, album.trackCount, album.duration.formatTime()]);
+  }
   return out.toString().trimRight();
 }

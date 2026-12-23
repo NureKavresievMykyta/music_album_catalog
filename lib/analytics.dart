@@ -48,3 +48,30 @@ List<Album> sortAlbums(
 /// Створює предикат, який запам’ятовує нижню межу року випуску.
 bool Function(Album) releasedFrom(int year) =>
     (album) => album.year >= year;
+
+/// Повертає кількість альбомів, треків, сумарну й середню тривалість.
+({int count, int tracks, Duration total, Duration? average}) albumStats(
+  List<Album> albums,
+) {
+  final total = totalDuration(albums);
+  return (
+    count: albums.length,
+    tracks: totalTracks(albums),
+    total: total,
+    average: albums.isEmpty ? null : total ~/ albums.length,
+  );
+}
+
+/// Відбирає альбоми за мінімальною кількістю треків і строгою межею часу.
+Iterable<Album> selectAlbums(
+  Iterable<Album> albums, {
+  required int minTracks,
+  required Duration longerThan,
+}) sync* {
+  for (final album in albums) {
+    if (album case Album(:final trackCount, :final duration)
+        when trackCount >= minTracks && duration > longerThan) {
+      yield album;
+    }
+  }
+}

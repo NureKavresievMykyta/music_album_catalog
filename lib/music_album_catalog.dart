@@ -1,4 +1,5 @@
 export 'album.dart';
+export 'album_length.dart';
 export 'analytics.dart';
 export 'data.dart';
 export 'extensions.dart';
