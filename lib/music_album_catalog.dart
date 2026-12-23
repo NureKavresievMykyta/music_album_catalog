@@ -1,6 +1,7 @@
 export 'album.dart';
 export 'album_length.dart';
 export 'analytics.dart';
+export 'async_repository.dart';
 export 'data.dart';
 export 'extensions.dart';
 export 'parser.dart';

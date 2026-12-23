@@ -1,7 +1,9 @@
 import 'package:music_album_catalog/music_album_catalog.dart';
 
+import 'futures.dart';
+
 /// Перевіряє вхідні рядки та виводить звіт за поточну дату.
-void main() {
+Future<void> main() async {
   final today = DateTime.now();
   String? exampleLine;
   final albums = Repository<Album>();
@@ -45,4 +47,5 @@ void main() {
       print(media.sideLabels().join(' | '));
     }
   }
+  await demonstrateFutures(albums);
 }
