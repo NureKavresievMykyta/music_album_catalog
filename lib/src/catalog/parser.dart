@@ -1,4 +1,4 @@
-import 'album.dart';
+import '../models/album.dart';
 
 /// Результат розбору одного рядка до перевірки значень.
 typedef ParseResult = ({Album? album, String? error});

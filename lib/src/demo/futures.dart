@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:music_album_catalog/music_album_catalog.dart';
+import '../models/album.dart';
+import '../repositories/async_repository.dart';
+import '../repositories/repository.dart';
 
 const _sampleSize = 3;
 

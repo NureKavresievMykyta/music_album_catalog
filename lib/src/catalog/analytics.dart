@@ -1,4 +1,4 @@
-import 'album.dart';
+import '../models/album.dart';
 
 /// Відбирає альбоми, випущені з [year] включно.
 Iterable<Album> releasedSince(Iterable<Album> albums, int year) =>

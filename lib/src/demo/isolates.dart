@@ -1,4 +1,5 @@
-import 'package:music_album_catalog/music_album_catalog.dart';
+import '../models/album.dart';
+import '../catalog/play_stats.dart';
 
 const _plays = 5000000;
 

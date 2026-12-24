@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'album.dart';
+import '../models/album.dart';
 
 /// Відбирає перші [limit] назв альбомів, виданих з [year] включно.
 Stream<String> recentTitles(

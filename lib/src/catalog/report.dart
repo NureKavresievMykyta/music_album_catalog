@@ -1,5 +1,5 @@
-import 'album.dart';
-import 'album_length.dart';
+import '../models/album.dart';
+import '../models/album_length.dart';
 import 'analytics.dart';
 import 'extensions.dart';
 

@@ -1,4 +1,4 @@
-import 'album.dart';
+import '../models/album.dart';
 
 /// Повертає всі порушення у записі [album] станом на [today].
 List<String> validateAlbum(Album album, {required DateTime today}) => [

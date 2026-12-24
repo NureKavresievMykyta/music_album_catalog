@@ -1,5 +1,5 @@
-import 'data.dart';
-import 'repository.dart';
+import '../catalog/data.dart';
+import '../repositories/repository.dart';
 
 /// Незмінний запис музичного альбому.
 final class const Album({

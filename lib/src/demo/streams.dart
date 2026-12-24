@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:music_album_catalog/music_album_catalog.dart';
+import '../models/album.dart';
+import '../catalog/album_streams.dart';
+import '../repositories/async_repository.dart';
+import '../repositories/repository.dart';
 
 const _eventCount = 3;
 
