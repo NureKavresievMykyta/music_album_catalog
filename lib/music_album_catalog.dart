@@ -6,6 +6,7 @@ export 'async_repository.dart';
 export 'data.dart';
 export 'extensions.dart';
 export 'parser.dart';
+export 'play_stats.dart';
 export 'release_format.dart';
 export 'report.dart';
 export 'repository.dart';
