@@ -1,10 +1,20 @@
+import 'dart:io';
+
 import 'package:args/args.dart';
 
 import 'catalog/analytics.dart';
 import 'catalog/extensions.dart';
-import 'catalog/sample.dart';
+import 'models/album.dart';
+import 'repositories/file_repository.dart';
 import 'demo/demo.dart';
 
+const _file = 'file';
+const _add = 'add';
+const _import = 'import';
+const _record = 'record';
+const _source = 'source';
+const _dataError = 65;
+const _ioError = 74;
 const _list = 'list';
 const _stats = 'stats';
 const _demo = 'demo';
@@ -18,7 +28,14 @@ ArgParser _options() =>
     ArgParser()
       ..addFlag(_help, abbr: 'h', negatable: false, help: 'Показати довідку.');
 
-ArgParser _filters() => _options()
+ArgParser _files() => _options()
+  ..addOption(
+    _file,
+    abbr: 'f',
+    help: 'Шлях до каталогу JSON (типово data/albums.json).',
+  );
+
+ArgParser _filters() => _files()
   ..addOption(
     _artist,
     abbr: 'a',
@@ -33,6 +50,17 @@ final _parser = _options()
       ..addOption(_limit, abbr: 'l', help: 'Максимальна кількість альбомів.'),
   )
   ..addCommand(_stats, _filters())
+  ..addCommand(
+    _add,
+    _files()..addOption(
+      _record,
+      help: 'Виконавець;назва;рік;лейбл;треки;ММ:СС;РРРР-ММ-ДД',
+    ),
+  )
+  ..addCommand(
+    _import,
+    _files()..addOption(_source, help: 'Шлях до CSV без заголовка.'),
+  )
   ..addCommand(_demo, _options());
 
 int? _number(ArgResults options, String name) {
@@ -63,6 +91,8 @@ Future<int> runCatalog(
         'dart run bin/music_album_catalog.dart <команда> [опції]\n'
         'list   Переглянути альбоми\n'
         'stats  Показати статистику\n'
+        'add    Додати альбом через --record\n'
+        'import Імпортувати CSV через --source\n'
         'demo   Запустити демонстрації ЛР №3',
       );
       for (final entry in _parser.commands.entries) {
@@ -76,16 +106,49 @@ Future<int> runCatalog(
       await runDemo();
       return 0;
     }
+    final path = cmd.option(_file);
+    if (path != null && path.trim().isEmpty) {
+      throw const FormatException('Вкажіть шлях до JSON.');
+    }
+    final repo = FileRepository(path);
+    if (cmd.name == _add || cmd.name == _import) {
+      final key = cmd.name == _add ? _record : _source;
+      final value = cmd.option(key);
+      if (value == null || value.trim().isEmpty) {
+        throw FormatException('Потрібна опція --$key.');
+      }
+      try {
+        if (cmd.name == _add) {
+          final album = Album.fromCsv(value);
+          await repo.add(album);
+          output.writeln('Додано: ${album.fullTitle}');
+        } else {
+          final count = await repo.importCsv(File(value));
+          output.writeln('Імпортовано альбомів: $count');
+        }
+        return 0;
+      } on FormatException catch (error) {
+        errors.writeln('Помилка даних: ${error.message}');
+        return _dataError;
+      }
+    }
     final artist = cmd.option(_artist)?.trim().toLowerCase();
     if (artist == '') throw const FormatException('Вкажіть виконавця.');
     final year = _number(cmd, _year);
-    final matches = loadSample().albums.where(
+    final limit = cmd.name == _list ? _number(cmd, _limit) : null;
+    final List<Album> catalog;
+    try {
+      catalog = await repo.loadAll();
+    } on FormatException catch (error) {
+      errors.writeln('Помилка JSON: ${error.message}');
+      return _dataError;
+    }
+    final matches = catalog.where(
       (a) =>
           (artist == null || a.artist.toLowerCase() == artist) &&
           (year == null || a.year == year),
     );
     if (cmd.name == _list) {
-      final limit = _number(cmd, _limit);
       final albums = (limit == null ? matches : matches.take(limit)).toList();
       if (albums.isEmpty) output.writeln('Альбомів не знайдено.');
       for (final album in albums) {
@@ -103,5 +166,8 @@ Future<int> runCatalog(
   } on FormatException catch (error) {
     errors.writeln('Помилка: ${error.message} Скористайтеся --help.');
     return _invalidUsage;
+  } on FileSystemException catch (error) {
+    errors.writeln('Помилка файлу: $error');
+    return _ioError;
   }
 }

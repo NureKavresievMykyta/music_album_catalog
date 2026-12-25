@@ -14,4 +14,5 @@ export 'src/models/album.dart';
 export 'src/models/album_length.dart';
 export 'src/models/release_format.dart';
 export 'src/repositories/async_repository.dart';
+export 'src/repositories/file_repository.dart';
 export 'src/repositories/repository.dart';

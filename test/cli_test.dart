@@ -1,15 +1,29 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
 import 'package:music_album_catalog/music_album_catalog.dart';
 import 'package:test/test.dart';
 
 /// Перевіряє команди без запуску окремого процесу.
 void main() {
   group('Командний рядок', () {
+    final dir = Directory.systemTemp.createTempSync('cli-fixture-');
+    final file = p.join(dir.path, 'albums.json');
+    setUpAll(() async {
+      await FileRepository(file).importCsv(File(p.join('data', 'albums.csv')));
+    });
+    tearDownAll(() async {
+      await dir.delete(recursive: true);
+    });
     Future<({int code, String text, String errors})> run(
       List<String> args,
     ) async {
       final out = StringBuffer();
       final err = StringBuffer();
-      final code = await runCatalog(args, output: out, errors: err);
+      final command = args.isNotEmpty && ['list', 'stats'].contains(args.first)
+          ? [...args, '--file', file]
+          : args;
+      final code = await runCatalog(command, output: out, errors: err);
       return (code: code, text: out.toString(), errors: err.toString());
     }
 

@@ -64,6 +64,46 @@ final class const Album({
     );
   }
 
+  /// Відновлює альбом із типізованих полів JSON.
+  factory Album.fromJson(Map<String, Object?> json) {
+    T field<T>(String key) {
+      final value = json[key];
+      if (value is T) return value;
+      throw FormatException('Поле $key має бути типу $T.');
+    }
+
+    final seconds = field<int>('durationSeconds');
+    final duration = Duration(seconds: seconds);
+    if (seconds <= 0 || duration.inSeconds != seconds) {
+      throw const FormatException('Некоректна кількість секунд.');
+    }
+    final date = field<String>('releaseDate');
+    final parsed = DateTime.tryParse(date);
+    if (parsed == null || parsed.toIso8601String().split('T').first != date) {
+      throw FormatException('Некоректна дата «$date».');
+    }
+    return Album(
+      artist: field<String>('artist'),
+      title: field<String>('title'),
+      year: field<int>('year'),
+      label: field<String>('label'),
+      trackCount: field<int>('trackCount'),
+      duration: duration,
+      releaseDate: parsed,
+    );
+  }
+
+  /// Зберігає дату без часу, а тривалість у секундах.
+  Map<String, Object> toJson() => {
+    'artist': artist,
+    'title': title,
+    'year': year,
+    'label': label,
+    'trackCount': trackCount,
+    'durationSeconds': duration.inSeconds,
+    'releaseDate': releaseDate.toIso8601String().split('T').first,
+  };
+
   /// Повторно використовує альбом для ідентичного вхідного рядка.
   factory Album.cached(String line) =>
       _cache.putIfAbsent(line, () => Album.fromCsv(line));

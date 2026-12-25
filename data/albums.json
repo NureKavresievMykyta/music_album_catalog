@@ -1,0 +1,137 @@
+[
+  {
+    "artist": "The Beatles",
+    "title": "Please Please Me",
+    "year": 1963,
+    "label": "Parlophone",
+    "trackCount": 14,
+    "durationSeconds": 1919,
+    "releaseDate": "1963-03-22"
+  },
+  {
+    "artist": "The Beatles",
+    "title": "With the Beatles",
+    "year": 1963,
+    "label": "Parlophone",
+    "trackCount": 14,
+    "durationSeconds": 1987,
+    "releaseDate": "1963-11-22"
+  },
+  {
+    "artist": "The Beatles",
+    "title": "Beatles for Sale",
+    "year": 1964,
+    "label": "Parlophone",
+    "trackCount": 14,
+    "durationSeconds": 2022,
+    "releaseDate": "1964-12-04"
+  },
+  {
+    "artist": "Coldplay",
+    "title": "Parachutes",
+    "year": 2000,
+    "label": "Parlophone",
+    "trackCount": 10,
+    "durationSeconds": 2485,
+    "releaseDate": "2000-07-10"
+  },
+  {
+    "artist": "Coldplay",
+    "title": "A Rush of Blood to the Head",
+    "year": 2002,
+    "label": "Parlophone",
+    "trackCount": 11,
+    "durationSeconds": 3246,
+    "releaseDate": "2002-08-26"
+  },
+  {
+    "artist": "Coldplay",
+    "title": "X&Y",
+    "year": 2005,
+    "label": "Parlophone",
+    "trackCount": 13,
+    "durationSeconds": 3750,
+    "releaseDate": "2005-06-06"
+  },
+  {
+    "artist": "Radiohead",
+    "title": "Pablo Honey",
+    "year": 1993,
+    "label": "Parlophone",
+    "trackCount": 12,
+    "durationSeconds": 2531,
+    "releaseDate": "1993-02-22"
+  },
+  {
+    "artist": "Radiohead",
+    "title": "The Bends",
+    "year": 1995,
+    "label": "Parlophone",
+    "trackCount": 12,
+    "durationSeconds": 2913,
+    "releaseDate": "1995-03-13"
+  },
+  {
+    "artist": "Radiohead",
+    "title": "OK Computer",
+    "year": 1997,
+    "label": "Parlophone",
+    "trackCount": 12,
+    "durationSeconds": 3201,
+    "releaseDate": "1997-06-16"
+  },
+  {
+    "artist": "Nirvana",
+    "title": "Bleach",
+    "year": 1989,
+    "label": "Sub Pop",
+    "trackCount": 11,
+    "durationSeconds": 2241,
+    "releaseDate": "1989-06-15"
+  },
+  {
+    "artist": "Nirvana",
+    "title": "Nevermind",
+    "year": 1991,
+    "label": "DGC",
+    "trackCount": 12,
+    "durationSeconds": 2556,
+    "releaseDate": "1991-09-24"
+  },
+  {
+    "artist": "Nirvana",
+    "title": "In Utero",
+    "year": 1993,
+    "label": "DGC",
+    "trackCount": 12,
+    "durationSeconds": 2483,
+    "releaseDate": "1993-09-13"
+  },
+  {
+    "artist": "Daft Punk",
+    "title": "Homework",
+    "year": 1997,
+    "label": "Virgin",
+    "trackCount": 16,
+    "durationSeconds": 4433,
+    "releaseDate": "1997-01-20"
+  },
+  {
+    "artist": "Daft Punk",
+    "title": "Discovery",
+    "year": 2001,
+    "label": "Virgin",
+    "trackCount": 14,
+    "durationSeconds": 3650,
+    "releaseDate": "2001-03-12"
+  },
+  {
+    "artist": "Daft Punk",
+    "title": "Random Access Memories",
+    "year": 2013,
+    "label": "Columbia",
+    "trackCount": 13,
+    "durationSeconds": 4479,
+    "releaseDate": "2013-05-17"
+  }
+]
