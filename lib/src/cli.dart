@@ -1,13 +1,19 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:http/http.dart' as http;
 
 import 'catalog/analytics.dart';
 import 'catalog/extensions.dart';
+import 'demo/demo.dart';
 import 'models/album.dart';
 import 'repositories/file_repository.dart';
-import 'demo/demo.dart';
+import 'services/album_api.dart';
 
+const _search = 'search';
+const _defaultLimit = 5;
+const _maxLimit = 200;
 const _file = 'file';
 const _add = 'add';
 const _import = 'import';
@@ -61,6 +67,20 @@ final _parser = _options()
     _import,
     _files()..addOption(_source, help: 'Шлях до CSV без заголовка.'),
   )
+  ..addCommand(
+    _search,
+    _options()
+      ..addOption(
+        _artist,
+        abbr: 'a',
+        help: 'Ім’я виконавця для пошуку в iTunes.',
+      )
+      ..addOption(
+        _limit,
+        abbr: 'l',
+        help: 'Від 1 до $_maxLimit результатів (типово $_defaultLimit).',
+      ),
+  )
   ..addCommand(_demo, _options());
 
 int? _number(ArgResults options, String name) {
@@ -78,6 +98,7 @@ Future<int> runCatalog(
   List<String> args, {
   required StringSink output,
   required StringSink errors,
+  http.Client Function()? createClient,
 }) async {
   try {
     final parsed = _parser.parse(args);
@@ -93,6 +114,7 @@ Future<int> runCatalog(
         'stats  Показати статистику\n'
         'add    Додати альбом через --record\n'
         'import Імпортувати CSV через --source\n'
+        'search Знайти альбоми в iTunes за виконавцем\n'
         'demo   Запустити демонстрації ЛР №3',
       );
       for (final entry in _parser.commands.entries) {
@@ -101,6 +123,43 @@ Future<int> runCatalog(
         }
       }
       return 0;
+    }
+    if (cmd.name == _search) {
+      final artist = cmd.option(_artist)?.trim();
+      if (artist == null || artist.isEmpty) {
+        throw const FormatException('Вкажіть --artist.');
+      }
+      final limit = _number(cmd, _limit) ?? _defaultLimit;
+      if (limit > _maxLimit) {
+        throw const FormatException(
+          'Максимальне значення --limit: $_maxLimit.',
+        );
+      }
+      final client = createClient?.call() ?? http.Client();
+      try {
+        final albums = await searchAlbums(client, artist, limit: limit);
+        if (albums.isEmpty) output.writeln('Альбомів не знайдено.');
+        for (final album in albums) {
+          output.writeln(
+            '${album.artist} - ${album.title} (${album.year}) | Треків: ${album.tracks}',
+          );
+        }
+        return 0;
+      } on SearchHttpException catch (error) {
+        errors.writeln('iTunes: HTTP ${error.status}.');
+      } on FormatException catch (error) {
+        errors.writeln('Некоректна відповідь iTunes: ${error.message}');
+        return _dataError;
+      } on TimeoutException {
+        errors.writeln('Перевищено час очікування iTunes.');
+      } on SocketException catch (error) {
+        errors.writeln('Помилка з’єднання: ${error.message}');
+      } on http.ClientException catch (error) {
+        errors.writeln('Помилка HTTP-клієнта: ${error.message}');
+      } finally {
+        client.close();
+      }
+      return _ioError;
     }
     if (cmd.name == _demo) {
       await runDemo();
