@@ -16,4 +16,6 @@ export 'src/models/release_format.dart';
 export 'src/repositories/async_repository.dart';
 export 'src/repositories/file_repository.dart';
 export 'src/repositories/repository.dart';
+export 'src/server/handler.dart';
+export 'src/server/server.dart';
 export 'src/services/album_api.dart';
